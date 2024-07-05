@@ -1,0 +1,19 @@
+/**
+ * Add usp agent to be advertise
+ */
+
+%populate {
+    object DNSSD.Advertise {
+        instance add(0, 'usp-agt-mqtt') {
+            parameter 'Enable' = true;
+            parameter 'InstanceName' = "usp-agt-mqtt";
+            parameter 'ApplicationProtocol' = "mqtt";
+            parameter 'TransportProtocol' = "TCP";
+        }
+        object usp-agt-mqtt.TextRecord {
+            instance add(0, 'Key'="From") {
+                parameter 'Value' = "sah";
+            }
+        }
+    }
+}

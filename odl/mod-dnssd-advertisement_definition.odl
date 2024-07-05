@@ -1,0 +1,134 @@
+%define {
+    select DNSSD {
+        /**
+         * DNSSD.Advertise not in TR-181
+         *
+         * @version 1.0
+         */
+        %persistent object Advertise[] {
+            on action del-inst call dnssd_advertisement_remove_service;
+            counted with AdvertiseNumberOfEntries;
+
+            /**
+             * @brief
+             * Add a service to advertise in DNSSD.Advertise.
+             *
+             * @param instance_name The name of the service to advertise.
+             * @param application_protocol The application protocol.
+             * @param transport_protocol The transport protocol in uppercase limited to ["UDP","TCP"].
+             * @param text_record CSV string composed of "key=value" for application configuration.
+             * @param port The port to find this service on (optional).
+             * @return uint32_t 0 if successfully added.
+             */
+            %template uint32 service_start_advertise(%in %mandatory %strict string instance_name, %in %mandatory %strict string application_protocol, %in %mandatory %strict string transport_protocol, %in %mandatory %strict htable text_record, %in uint32 port);
+            
+            /**
+             * @brief
+             * Remove a service from DNSSD.Advertise by its InstanceName.
+             *
+             * @param instance_name The name of the service to remove.
+             * @return uint32_t 0 if successfully removed.
+             */
+            %template uint32 service_stop_advertise(%in %mandatory %strict string instance_name);
+
+            /**
+             * Alias for the instance
+             *
+             * @version 1.0
+             * type: string(64)
+             */
+            %persistent %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+             * Enable this instance
+             *
+             * @version 1.0
+             * type: bool
+             */
+            %persistent bool Enable = false;
+
+            /**
+             * Status of the service
+             *
+             * @version 1.0
+             * type: string enumeration
+             */
+            %read-only string Status = "Disabled" {
+                on action validate call check_enum
+                    ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+            }
+
+            /**
+             * Human-readable instance name.
+             * @version 1.0
+             */
+            %persistent string InstanceName {
+                on action validate call check_maximum_length 63;
+            }
+
+            /**
+             * The Application Protocol, without the leading underscore, associated with the service.
+             * @version 1.0
+             */
+            %persistent string ApplicationProtocol {
+                on action validate call check_maximum_length 15;
+            }
+
+            /**
+             * The Transport Protocol associated with the service.
+             * @version 1.0
+             */
+            %persistent string TransportProtocol = "UDP" {
+                on action validate call check_enum ["UDP","TCP"];
+            }
+
+            /**
+             * The value extracted from the Port field of the service to advertise.
+             * @version 1.0
+             */
+            %persistent uint16 Port;
+
+            /**
+             * This object maintains an instance of a (key/value pairs) of the service. It is used for service configuration.
+             * @version 1.0
+             */
+            %persistent object TextRecord[] {
+                counted with TextRecordNumberOfEntries;
+
+                /**
+                 * The key that identifies the text record
+                 * @version 1.0
+                 */
+                %persistent %key string Key {
+                    on action validate call check_maximum_length 255;
+                }
+
+                /**
+                 * The value of the text record.
+                 * @version 1.0
+                 */
+                %persistent string Value {
+                    on action validate call check_maximum_length 255;
+                }
+            }
+        }
+    }
+}
+
+%populate {
+    on event "dm:object-changed" call dnssd_advertisement_changed
+        filter 'path matches "DNSSD\.Advertise\.[0-9]+\.$" and 
+                ( not contains("parameters.Status") and
+                not contains("parameters.TextRecordNumberOfEntries"))';
+
+    on event "dm:object-changed" call dnssd_advertisement_changed_text
+        filter 'path matches "DNSSD\.Advertise\.[0-9]+\.TextRecord\.[0-9]+\.$"';
+
+    on event "dm:instance-added" call dnssd_advertisement_added_text
+        filter 'path matches "DNSSD\.Advertise\.[0-9]+\.TextRecord\."';
+
+    on event "dm:instance-added" call dnssd_advertisement_added
+        filter 'path == "DNSSD.Advertise."';
+}
