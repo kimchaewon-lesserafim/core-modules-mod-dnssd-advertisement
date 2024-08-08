@@ -29,27 +29,15 @@ install: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/modules/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/tr181-dnssd/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/tr181-dnssd/$(COMPONENT)_definition.odl
-ifeq ($(CONFIG_GATEWAY),y)
-	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/tr181-dnssd/defaults-gw.d
-	$(foreach odl,$(wildcard odl/defaults.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/tr181-dnssd/defaults-gw.d/;)
-endif
-ifeq ($(CONFIG_ACCESSPOINT),y)
-	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/tr181-dnssd/defaults-ap.d
-	$(foreach odl,$(wildcard odl/defaults.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/tr181-dnssd/defaults-ap.d/;)
-endif
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/tr181-dnssd/defaults.d
+	$(foreach odl,$(wildcard odl/defaults.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/tr181-dnssd/defaults.d/;)
 
 package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/modules/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/tr181-dnssd/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/tr181-dnssd/$(COMPONENT)_definition.odl
-ifeq ($(CONFIG_GATEWAY),y)
-	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/tr181-dnssd/defaults-gw.d
-	$(INSTALL) -D -p -m 0644 odl/defaults.d/*.odl $(PKGDIR)/etc/amx/tr181-dnssd/defaults-gw.d/
-endif
-ifeq ($(CONFIG_ACCESSPOINT),y)
-	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/tr181-dnssd/defaults-ap.d
-	$(INSTALL) -D -p -m 0644 odl/defaults.d/*.odl $(PKGDIR)/etc/amx/tr181-dnssd/defaults-ap.d/
-endif
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/tr181-dnssd/defaults.d
+	$(INSTALL) -D -p -m 0644 odl/defaults.d/*.odl $(PKGDIR)/etc/amx/tr181-dnssd/defaults.d/
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages
@@ -60,14 +48,8 @@ changelog:
 doc:
 	$(eval ODLFILES += odl/$(COMPONENT).odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
-ifeq ($(CONFIG_GATEWAY),y)
 	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
 	$(eval ODLFILES += $(wildcard odl/defaults.d/*.odl))
-endif
-ifeq ($(CONFIG_ACCESSPOINT),y)
-	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
-	$(eval ODLFILES += $(wildcard odl/defaults.d/*.odl))
-endif
 
 	mkdir -p output/xml
 	mkdir -p output/html
