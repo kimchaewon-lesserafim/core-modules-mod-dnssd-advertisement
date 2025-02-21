@@ -214,7 +214,7 @@ exit:
  * @param service The amxd service object.
  * @return amxd_status_ok if everything is well configured
  */
-int enable_service(amxd_object_t* service) {
+amxd_status_t enable_service(amxd_object_t* service) {
     service_info_t* info = NULL;
 
     when_null_trace(service, exit, ERROR, "Cannot get service object.");
@@ -235,7 +235,7 @@ exit:
  * @param service The amxd service object.
  * @return amxd_status_ok if everything for the service is close.
  */
-int disable_service(amxd_object_t* service) {
+amxd_status_t disable_service(amxd_object_t* service) {
     service_info_t* info = NULL;
 
     when_null_trace(service, exit, ERROR, "Cannot get service object.");

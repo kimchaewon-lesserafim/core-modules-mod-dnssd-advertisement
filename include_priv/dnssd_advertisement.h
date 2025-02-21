@@ -80,8 +80,8 @@ extern "C"
 amxd_dm_t* dnssd_advertisement_get_dm(void);
 amxo_parser_t* dnssd_advertisement_get_parser(void);
 
-int enable_service(amxd_object_t* service);
-int disable_service(amxd_object_t* service);
+amxd_status_t enable_service(amxd_object_t* service);
+amxd_status_t disable_service(amxd_object_t* service);
 
 bool dnssd_advertise_service_ok(amxd_object_t* service);
 
