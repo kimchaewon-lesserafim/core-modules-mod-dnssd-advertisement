@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.7 - 2025-03-24(11:14:35 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- [Fortify Security]Type Mismatch: Signed to Unsigned in mod-dnssd-advertisemen
+
 ## Release v0.4.6 - 2024-08-08(09:41:51 +0000)
 
 ### Other
